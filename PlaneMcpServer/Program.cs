@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -5,8 +6,7 @@ using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Server;
 using PlaneMcpServer;
 
-var builder = Host.CreateApplicationBuilder(args);
-builder.Logging.ClearProviders();
+var builder = WebApplication.CreateBuilder(args);
 
 builder.Configuration.Sources.Clear();
 builder.Configuration
@@ -40,8 +40,10 @@ builder.Services.AddHttpClient<IPlaneApiService, PlaneApiService>(client =>
 
 builder.Services
     .AddMcpServer()
-    .WithStdioServerTransport()
+    .WithHttpTransport()
     .WithToolsFromAssembly();
 
 var app = builder.Build();
+app.Urls.Add("http://localhost:51783");
+app.MapMcp();
 await app.RunAsync();
